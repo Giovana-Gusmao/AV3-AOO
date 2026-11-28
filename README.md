@@ -7,21 +7,6 @@
 <p align="center">
   Ciência da Computação — Centro Universitário Jorge Amado (UNIJORGE)
 </p>
-
-
-
-
-
-
-
-## AV3- Análise Orientada a Objetos
-
-**Professor:** Celso Barreto
-
-**Instituição:** Centro Universitário Jorge Amado
-
-**Curso:** Ciência da computação
-
 --------------------------------------------------------------------------
 
 **Sobre o projeto:**
