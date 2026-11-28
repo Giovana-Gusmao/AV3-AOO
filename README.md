@@ -30,6 +30,36 @@ O trabalho busca garantir a coerência entre os requisitos levantados, as regras
 
 --------------------------------------------------------------------------
 
+**Usuários e stakeholders**
+
+A plataforma considera três perfis com interação direta:
+
+° `Administrador:` responsável pelo gerenciamento de usuários, perfis, permissões, unidades, profissionais e áreas de atuação, além da consulta ao painel geral e à auditoria.
+
+° `Psicólogo:` responsável por gerenciar sua disponibilidade, consultar sua agenda e pacientes vinculados, registrar atendimentos e consultar históricos autorizados.
+
+° `Recepcionista/Atendente:` responsável pelo cadastro e atualização de dados administrativos dos pacientes, consulta de disponibilidade e gerenciamento dos agendamentos.
+
+OBS: O paciente também é considerado stakeholder, pois é diretamente afetado pelos serviços e pelo tratamento de suas informações, mas não possui acesso direto à plataforma nesta versão.
+
+--------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 **Componentes:**
 Andrei Kevin Rodrigues Bispo <br>
 Giovana Gusmão Santos <br>
