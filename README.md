@@ -8,7 +8,9 @@
   Ciência da Computação — Centro Universitário Jorge Amado (UNIJORGE)
 </p>
 
-**Sobre o projeto:**
+--------------------------------------------------------------------------
+
+## Sobre o projeto:
 
 Este projeto foi desenvolvido como parte da avaliação AV3 da disciplina de Análise Orientada a Objetos. Seu objetivo é transformar um problema real relacionado à gestão de serviços de profissionais de Psicologia em uma modelagem orientada a objetos consistente, verificável e suficientemente detalhada para orientar uma futura implementação.
 
@@ -16,13 +18,13 @@ A proposta consiste na modelagem de uma Plataforma de Gestão de Psicologia, con
 
 --------------------------------------------------------------------------
 
-**Problema:**
+### Problema:
 
 Como modelar uma plataforma flexível e segura para profissionais de Psicologia, garantindo que os requisitos, regras de negócio, diagramas, dados e critérios de qualidade representem de forma consistente o mesmo sistema?
 
 --------------------------------------------------------------------------
 
-**Objetivo**
+### Objetivo:
 
 Desenvolver a modelagem de uma plataforma de gestão voltada para clínicas e profissionais de Psicologia, aplicando os conceitos de Análise Orientada a Objetos e utilizando técnicas de especificação e modelagem de sistemas.
 
@@ -30,19 +32,21 @@ O trabalho busca garantir a coerência entre os requisitos levantados, as regras
 
 --------------------------------------------------------------------------
 
-**Usuários e stakeholders**
+### Usuários e stakeholders:
 
 A plataforma considera três perfis com interação direta:
 
-° `Administrador:` responsável pelo gerenciamento de usuários, perfis, permissões, unidades, profissionais e áreas de atuação, além da consulta ao painel geral e à auditoria.
+| Usuário | Responsabilidade |
+|---|---|
+| Administrador | responsável pelo gerenciamento de usuários, perfis, permissões, unidades, profissionais e áreas de atuação, além da consulta ao painel geral e à auditoria. |
+| Psicólogo | responsável por gerenciar sua disponibilidade, consultar sua agenda e pacientes vinculados, registrar atendimentos e consultar históricos autorizados. |
+| Recepcionista | responsável pelo cadastro e atualização de dados administrativos dos pacientes, consulta de disponibilidade e gerenciamento dos agendamentos. |
 
-° `Psicólogo:` responsável por gerenciar sua disponibilidade, consultar sua agenda e pacientes vinculados, registrar atendimentos e consultar históricos autorizados.
-
-° `Recepcionista/Atendente:` responsável pelo cadastro e atualização de dados administrativos dos pacientes, consulta de disponibilidade e gerenciamento dos agendamentos.
-
-OBS: O paciente também é considerado stakeholder, pois é diretamente afetado pelos serviços e pelo tratamento de suas informações, mas não possui acesso direto à plataforma nesta versão.
+**OBS:** O paciente também é considerado stakeholder, pois é diretamente afetado pelos serviços e pelo tratamento de suas informações, mas não possui acesso direto à plataforma nesta versão.
 
 --------------------------------------------------------------------------
+
+
 
 
 
