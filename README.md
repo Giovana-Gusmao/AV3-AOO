@@ -7,7 +7,6 @@
 <p align="center">
   Ciência da Computação — Centro Universitário Jorge Amado (UNIJORGE)
 </p>
---------------------------------------------------------------------------
 
 **Sobre o projeto:**
 
