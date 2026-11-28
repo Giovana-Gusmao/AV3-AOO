@@ -1,6 +1,12 @@
 <h1 align="center">  Plataforma de Gestão para Organizações de Psicologia</h1>
 
+<p align="center">
+  <strong>AV3 • Análise Orientada a Objetos</strong>
+</p>
 
+<p align="center">
+  Ciência da Computação — Centro Universitário Jorge Amado (UNIJORGE)
+</p>
 
 
 
