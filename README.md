@@ -11,7 +11,6 @@
 --------------------------------------------------------------------------
 
 ## Sobre o projeto:
-
 Este projeto foi desenvolvido como parte da avaliação AV3 da disciplina de Análise Orientada a Objetos. Seu objetivo é transformar um problema real relacionado à gestão de serviços de profissionais de Psicologia em uma modelagem orientada a objetos consistente, verificável e suficientemente detalhada para orientar uma futura implementação.
 
 A proposta consiste na modelagem de uma Plataforma de Gestão de Psicologia, considerando aspectos como gerenciamento de usuários, profissionais, unidades, pacientes, agendamentos e registros de atendimentos.
