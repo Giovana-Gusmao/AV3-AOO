@@ -143,6 +143,60 @@ marcação da consulta sem precisar acessar outra ferramenta
 - Matriz de rastreabilidade
 --------------------------------------------------------------------------
 
+### 📁 Organização do repositório
+
+O repositório está organizado em pastas para facilitar a localização dos documentos, diagramas, modelos e demais entregáveis desenvolvidos durante o projeto.
+
+```
+AV3-AOO/
+│
+├── docs/
+│   │
+│   ├── 01-dossie-modelagem/
+│   │   └── dossie-modelagem.pdf
+│   │
+│   ├── 02-analise-de-negocios-e-requisitos/
+│   │   └── analise-de-negocios-e-requisitos.pdf
+│   │
+│   ├── 03-especificacoes-e-matrizes/
+│   │   ├── especificacoes-casos-de-uso.md
+│   │   ├── matriz-atores-funcionalidades.md
+│   │   └── matriz-atores-funcionalidades.pdf
+│   │
+│   ├── 04-diagramas/
+│   │   ├── fontes/
+│   │   └── exportacoes/
+│   │
+│   ├── 05-persistencia/
+│   │   ├── DER/
+│   │   ├── modelo-relacional/
+│   │   ├── dicionario-de-dados/
+│   │   └── mapeamento-objeto-relacional/
+│   │
+│   ├── 06-qualidade-e-normas/
+│   │   ├── plano-ISO-IEC-25010/
+│   │   ├── ciclo-de-vida/
+│   │   ├── autoavaliacao-de-processo/
+│   │   └── referencias/
+│   │
+│   └── 07-video-pitch/
+│       └── README.md
+│
+└── README.md
+```
+
+### Organização dos documentos
+
+- **Dossiê de Modelagem:** reúne a documentação completa da modelagem do sistema.
+- **Análise de Negócios e Requisitos:** apresenta o levantamento do problema, objetivos e requisitos.
+- **Especificações e Matrizes:** reúne as especificações dos casos de uso e a matriz de atores e funcionalidades.
+- **Diagramas:** contém os arquivos-fonte e as exportações dos diagramas desenvolvidos.
+- **Persistência:** reúne os modelos e documentos relacionados ao banco de dados.
+- **Qualidade e Normas:** apresenta os documentos referentes à qualidade de software e às normas utilizadas.
+- **Vídeo-Pitch:** disponibiliza as informações e o acesso ao vídeo de apresentação do projeto.
+
+--------------------------------------------------------------------------
+
 ### 👨‍💻 Equipe:
 Andrei Kevin Rodrigues Bispo <br>
 Giovana Gusmão Santos <br>
