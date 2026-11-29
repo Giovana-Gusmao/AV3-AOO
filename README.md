@@ -10,7 +10,8 @@
 
 --------------------------------------------------------------------------
 
-## Sobre o projeto:
+### Sobre o projeto:
+
 Este projeto foi desenvolvido como parte da avaliação AV3 da disciplina de Análise Orientada a Objetos. Seu objetivo é transformar um problema real relacionado à gestão de serviços de profissionais de Psicologia em uma modelagem orientada a objetos consistente, verificável e suficientemente detalhada para orientar uma futura implementação.
 
 A proposta consiste na modelagem de uma Plataforma de Gestão de Psicologia, considerando aspectos como gerenciamento de usuários, profissionais, unidades, pacientes, agendamentos e registros de atendimentos.
@@ -31,57 +32,135 @@ O trabalho busca garantir a coerência entre os requisitos levantados, as regras
 
 --------------------------------------------------------------------------
 
-### Usuários e stakeholders:
+### 👥 Usuários e stakeholders:
 
 A plataforma considera três perfis com interação direta:
 
 | Usuário | Responsabilidade |
 |---|---|
-| Administrador | responsável pelo gerenciamento de usuários, perfis, permissões, unidades, profissionais e áreas de atuação, além da consulta ao painel geral e à auditoria. |
-| Psicólogo | responsável por gerenciar sua disponibilidade, consultar sua agenda e pacientes vinculados, registrar atendimentos e consultar históricos autorizados. |
-| Recepcionista | responsável pelo cadastro e atualização de dados administrativos dos pacientes, consulta de disponibilidade e gerenciamento dos agendamentos. |
+| Administrador | Responsável pelo gerenciamento de usuários, perfis, permissões, unidades, profissionais e áreas de atuação, além da consulta ao painel geral e à auditoria. |
+| Psicólogo | Responsável por gerenciar sua disponibilidade, consultar sua agenda e pacientes vinculados, registrar atendimentos e consultar históricos autorizados. |
+| Recepcionista | Responsável pelo cadastro e atualização de dados administrativos dos pacientes, consulta de disponibilidade e gerenciamento dos agendamentos. |
 
 **OBS:** O paciente também é considerado stakeholder, pois é diretamente afetado pelos serviços e pelo tratamento de suas informações, mas não possui acesso direto à plataforma nesta versão.
 
 --------------------------------------------------------------------------
 
+### Funcionalidades do sistema: 
+
+O sistema contempla as seguintes funcionalidades, organizadas de acordo com os perfis de acesso:
+
+**Administrador:**
+
+° Visualizar e gerenciar unidades
+
+° Visualizar usuários e profissionais cadastrados
+
+° Identificar a quais unidades cada profissional está vinculado
+
+° Controlar usuários, perfis e permissões
+
+° Ativar e bloquear acessos
+
+° Cadastrar, consultar e associar áreas de atuação aos psicólogos
+
+° Acompanhar informações gerais da operação que estejam previstas no sistema
+
+--------------------------------------------------------------------------
+
+**Recepcionista/Atendente:**
+
+° Acesso somente às funções administrativas necessárias para realizar
+os agendamentos
+
+° No primeiro contato de um novo paciente, ela poderá informar os dados administrativos
+básicos necessários e, a partir deles, o sistema criará o cadastro do paciente
+
+° Consultar a agenda e a disponibilidade dos profissionais para realizar a
+marcação da consulta sem precisar acessar outra ferramenta
+
+° Poderá confirmar, cancelar e reagendar consultas e também registrar o não comparecimento do paciente
+
+--------------------------------------------------------------------------
+
+**Psicólogo:**
+
+° Gerenciar sua própria disponibilidade de agenda
+
+° Consultar os compromissos já agendados
+
+° Acesso aos pacientes aos quais estiver autorizado
+
+° Poderá realizar registros estruturados dos atendimentos, mantendo o histórico relacionado a cada paciente
+
+° Não deverá possuir acesso administrativo geral da organização
+
+--------------------------------------------------------------------------
+
+**Validações e controle do sistema:**
+
+° Validação da disponibilidade antes da realização de agendamentos
+
+° Prevenção de conflitos de horários
+
+° Criação de vínculo entre paciente e psicólogo no primeiro agendamento válido
+
+° Atualização automática da situação da consulta após o registro do atendimento
+
+° Registro de operações relevantes para auditoria
+
+--------------------------------------------------------------------------
 
 
+### Diagramas:
 
+° Diagrama de contexto
 
+° Diagrama de casos de uso
 
+° Diagrama de classes de domínio
 
+° Diagrama de objetos
 
+° Diagramas de sequência
 
+° Diagrama de comunicação
 
+° Diagrama de atividades
 
+° Diagrama de máquina de estados
 
+° Diagrama de pacotes
 
+° Diagrama de componentes
 
+° Diagrama de implantação
 
+° Diagrama Entidade-Relacionamento (DER)
 
+--------------------------------------------------------------------------
 
+### Artefatos desenvolvidos:
+- Análise de negócios e levantamento de requisitos
+- Requisitos funcionais e não funcionais
+- Regras de negócio
+- Diagramas
+- Especificações textuais dos casos de uso
+- Matriz de atores × funcionalidades
+- Modelagem de dados
+- Documentação e critérios de qualidade do sistema
+- Matriz de rastreabilidade
+--------------------------------------------------------------------------
 
-
-**Componentes:**
+### Equipe:
 Andrei Kevin Rodrigues Bispo <br>
 Giovana Gusmão Santos <br>
 Paulo Henrique Leal Azevedo <br>
 Pedro Henrique Oliveira do Nascimento <br>
 Saulo Rafael Almeida de Freitas <br>
 
---------------------------------------------------------------------------
 
-**Artefatos desenvolvidos:**
-- Análise de negócios e levantamento de requisitos
-- Requisitos funcionais e não funcionais
-- Regras de negócio
-- Diagrama de casos de uso;
-- Especificações textuais dos casos de uso
-- Matriz de atores × funcionalidades
-- Diagrama de atividade
-- Diagrama de máquina de estados
-- Diagramas de sequência
-- Diagrama de comunicação
-- Modelagem de dados
-- Documentação e critérios de qualidade do sistema
+
+
+
+
