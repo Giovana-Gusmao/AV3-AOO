@@ -163,9 +163,52 @@ AV3-AOO/
 │   │   ├── matriz-atores-funcionalidades.md
 │   │   └── matriz-atores-funcionalidades.pdf
 │   │
-│   ├── 04-diagramas/
-│   │   ├── fontes/
-│   │   └── exportacoes/
+│   ├──│   ├── 04-diagramas/
+│   │   │
+│   │   ├── 01-diagrama-casos-de-uso/
+│   │   │   ├── editavel.md
+│   │   │   ├── explicacao.md
+│   │   │   └── exportacao.md
+│   │   │
+│   │   ├── 02-diagrama-de-classes/
+│   │   │   ├── editavel.md
+│   │   │   ├── explicacao.md
+│   │   │   └── exportacao.md
+│   │   │
+│   │   ├── 03-diagrama-de-atividades/
+│   │   │   ├── editavel.md
+│   │   │   ├── explicacao.md
+│   │   │   └── exportacao.md
+│   │   │
+│   │   ├── 04-diagrama-de-sequencia/
+│   │   │   ├── editavel.md
+│   │   │   ├── explicacao.md
+│   │   │   └── exportacao.md
+│   │   │
+│   │   ├── 05-diagrama-de-maquina-de-estados/
+│   │   │   ├── editavel.md
+│   │   │   ├── explicacao.md
+│   │   │   └── exportacao.md
+│   │   │
+│   │   ├── 06-diagrama-de-comunicacao/
+│   │   │   ├── editavel.md
+│   │   │   ├── explicacao.md
+│   │   │   └── exportacao.md
+│   │   │
+│   │   ├── 07-diagrama-de-pacotes/
+│   │   │   ├── editavel.md
+│   │   │   ├── explicacao.md
+│   │   │   └── exportacao.md
+│   │   │
+│   │   ├── 08-diagrama-de-componentes/
+│   │   │   ├── editavel.md
+│   │   │   ├── explicacao.md
+│   │   │   └── exportacao.md
+│   │   │
+│   │   └── 09-diagrama-de-implantacao/
+│   │       ├── editavel.md
+│   │       ├── explicacao.md
+│   │       └── exportacao.md
 │   │
 │   ├── 05-persistencia/
 │   │   ├── DER/
