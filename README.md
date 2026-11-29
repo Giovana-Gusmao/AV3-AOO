@@ -10,7 +10,7 @@
 
 --------------------------------------------------------------------------
 
-### Sobre o projeto:
+### 📌 Sobre o projeto:
 
 Este projeto foi desenvolvido como parte da avaliação AV3 da disciplina de Análise Orientada a Objetos. Seu objetivo é transformar um problema real relacionado à gestão de serviços de profissionais de Psicologia em uma modelagem orientada a objetos consistente, verificável e suficientemente detalhada para orientar uma futura implementação.
 
@@ -18,13 +18,13 @@ A proposta consiste na modelagem de uma Plataforma de Gestão de Psicologia, con
 
 --------------------------------------------------------------------------
 
-### Problema:
+### ⚠️ Problema:
 
 Como modelar uma plataforma flexível e segura para profissionais de Psicologia, garantindo que os requisitos, regras de negócio, diagramas, dados e critérios de qualidade representem de forma consistente o mesmo sistema?
 
 --------------------------------------------------------------------------
 
-### Objetivo:
+### 🎯 Objetivo:
 
 Desenvolver a modelagem de uma plataforma de gestão voltada para clínicas e profissionais de Psicologia, aplicando os conceitos de Análise Orientada a Objetos e utilizando técnicas de especificação e modelagem de sistemas.
 
@@ -46,11 +46,11 @@ A plataforma considera três perfis com interação direta:
 
 --------------------------------------------------------------------------
 
-### Funcionalidades do sistema: 
+### ⚙️ Funcionalidades do sistema: 
 
 O sistema contempla as seguintes funcionalidades, organizadas de acordo com os perfis de acesso:
 
-**Administrador:**
+**👨‍💼 Administrador:**
 
 ° Visualizar e gerenciar unidades
 
@@ -68,7 +68,7 @@ O sistema contempla as seguintes funcionalidades, organizadas de acordo com os p
 
 --------------------------------------------------------------------------
 
-**Recepcionista/Atendente:**
+**📋 Recepcionista/Atendente:**
 
 ° Acesso somente às funções administrativas necessárias para realizar
 os agendamentos
@@ -83,7 +83,7 @@ marcação da consulta sem precisar acessar outra ferramenta
 
 --------------------------------------------------------------------------
 
-**Psicólogo:**
+**🧠 Psicólogo:**
 
 ° Gerenciar sua própria disponibilidade de agenda
 
@@ -97,7 +97,7 @@ marcação da consulta sem precisar acessar outra ferramenta
 
 --------------------------------------------------------------------------
 
-**Validações e controle do sistema:**
+**🔒 Validações e controle do sistema:**
 
 ° Validação da disponibilidade antes da realização de agendamentos
 
@@ -112,35 +112,26 @@ marcação da consulta sem precisar acessar outra ferramenta
 --------------------------------------------------------------------------
 
 
-### Diagramas:
+### 📐 Diagramas:
 
-° Diagrama de contexto
-
-° Diagrama de casos de uso
-
-° Diagrama de classes de domínio
-
-° Diagrama de objetos
-
-° Diagramas de sequência
-
-° Diagrama de comunicação
-
-° Diagrama de atividades
-
-° Diagrama de máquina de estados
-
-° Diagrama de pacotes
-
-° Diagrama de componentes
-
-° Diagrama de implantação
-
-° Diagrama Entidade-Relacionamento (DER)
+| Diagrama/Modelo | Descrição |
+|---|---|
+| Diagrama de Contexto | Apresenta os limites do sistema, os atores envolvidos e suas interações com o ambiente externo. |
+| Diagrama de Casos de Uso | Representa os atores, as funcionalidades do sistema e os relacionamentos entre os casos de uso. |
+| Diagrama de Classes de Domínio | Apresenta as classes do sistema, seus atributos, operações e relacionamentos. |
+| Diagrama de Objetos | Representa instâncias das classes e seus relacionamentos em um cenário específico. |
+| Diagramas de Sequência | Demonstram a troca de mensagens entre os objetos durante a execução de casos de uso. |
+| Diagrama de Comunicação | Representa a colaboração e a troca de mensagens entre os objetos envolvidos em um cenário. |
+| Diagrama de Atividades | Descreve os fluxos de atividades, decisões e responsabilidades dos processos do sistema. |
+| Máquina de Estados | Representa os estados de uma entidade e as transições possíveis durante seu ciclo de vida. |
+| Diagrama de Pacotes | Apresenta a organização lógica do sistema em pacotes e suas dependências. |
+| Diagrama de Componentes | Representa os componentes da solução, suas interfaces e dependências. |
+| Diagrama de Implantação | Apresenta os nós, artefatos e o ambiente de execução do sistema. |
+| Modelo de Persistência (DER) | Representa as entidades, tabelas, chaves, cardinalidades e restrições do banco de dados. |
 
 --------------------------------------------------------------------------
 
-### Artefatos desenvolvidos:
+### 📚 Artefatos desenvolvidos:
 - Análise de negócios e levantamento de requisitos
 - Requisitos funcionais e não funcionais
 - Regras de negócio
@@ -152,7 +143,7 @@ marcação da consulta sem precisar acessar outra ferramenta
 - Matriz de rastreabilidade
 --------------------------------------------------------------------------
 
-### Equipe:
+### 👨‍💻 Equipe:
 Andrei Kevin Rodrigues Bispo <br>
 Giovana Gusmão Santos <br>
 Paulo Henrique Leal Azevedo <br>
