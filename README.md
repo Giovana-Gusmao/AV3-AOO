@@ -150,82 +150,113 @@ O repositório está organizado em pastas para facilitar a localização dos doc
 ```
 AV3-AOO/
 │
-├── docs/
+docs/
+│
+├── 01-contexto/
+│   ├── visao-do-sistema.md
+│   ├── escopo.md
+│   ├── premissas.md
+│   ├── restricoes.md
+│   └── glossario.md
+│
+├── 02-requisitos/
+│   ├── requisitos-funcionais.md
+│   ├── requisitos-nao-funcionais.md
+│   ├── regras-de-negocio.md
+│   ├── historias-e-criterios-de-aceite.md
 │   │
-│   ├── 01-dossie-modelagem/
-│   │   └── dossie-modelagem.pdf
-│   │
-│   ├── 02-analise-de-negocios-e-requisitos/
-│   │   └── analise-de-negocios-e-requisitos.pdf
-│   │
-│   ├── 03-especificacoes-e-matrizes/
-│   │   ├── especificacoes-casos-de-uso.md
-│   │   ├── matriz-atores-funcionalidades.md
-│   │   └── matriz-atores-funcionalidades.pdf
-│   │
-│   ├──│   ├── 04-diagramas/
-│   │   │
-│   │   ├── 01-diagrama-casos-de-uso/
-│   │   │   ├── editavel.md
-│   │   │   ├── explicacao.md
-│   │   │   └── exportacao.md
-│   │   │
-│   │   ├── 02-diagrama-de-classes/
-│   │   │   ├── editavel.md
-│   │   │   ├── explicacao.md
-│   │   │   └── exportacao.md
-│   │   │
-│   │   ├── 03-diagrama-de-atividades/
-│   │   │   ├── editavel.md
-│   │   │   ├── explicacao.md
-│   │   │   └── exportacao.md
-│   │   │
-│   │   ├── 04-diagrama-de-sequencia/
-│   │   │   ├── editavel.md
-│   │   │   ├── explicacao.md
-│   │   │   └── exportacao.md
-│   │   │
-│   │   ├── 05-diagrama-de-maquina-de-estados/
-│   │   │   ├── editavel.md
-│   │   │   ├── explicacao.md
-│   │   │   └── exportacao.md
-│   │   │
-│   │   ├── 06-diagrama-de-comunicacao/
-│   │   │   ├── editavel.md
-│   │   │   ├── explicacao.md
-│   │   │   └── exportacao.md
-│   │   │
-│   │   ├── 07-diagrama-de-pacotes/
-│   │   │   ├── editavel.md
-│   │   │   ├── explicacao.md
-│   │   │   └── exportacao.md
-│   │   │
-│   │   ├── 08-diagrama-de-componentes/
-│   │   │   ├── editavel.md
-│   │   │   ├── explicacao.md
-│   │   │   └── exportacao.md
-│   │   │
-│   │   └── 09-diagrama-de-implantacao/
+│   └── matriz-de-atores-e-funcionalidades/
+│       ├── matriz-de-atores-e-funcionalidades.md
+│       └── matriz-de-atores-e-funcionalidades.pdf
+│
+├── 03-casos-de-uso/
+│   ├── diagramas/
+│   │   └── 01-diagrama-de-casos-de-uso/
 │   │       ├── editavel.md
 │   │       ├── explicacao.md
-│   │       └── exportacao.md
+│   │       ├── exportacao.md
+│   │       └── diagrama-de-casos-de-uso.png
 │   │
-│   ├── 05-persistencia/
-│   │   ├── DER/
-│   │   ├── modelo-relacional/
-│   │   ├── dicionario-de-dados/
-│   │   └── mapeamento-objeto-relacional/
-│   │
-│   ├── 06-qualidade-e-normas/
-│   │   ├── plano-ISO-IEC-25010/
-│   │   ├── ciclo-de-vida/
-│   │   ├── autoavaliacao-de-processo/
-│   │   └── referencias/
-│   │
-│   └── 07-video-pitch/
-│       └── README.md
+│   └── especificacoes-textuais/
+│       └── especificacoes-casos-de-uso.md
 │
-└── README.md
+├── 04-dominio/
+│   ├── 01-diagrama-de-classes/
+│   │   ├── editavel.md
+│   │   ├── explicacao.md
+│   │   ├── exportacao.md
+│   │   └── diagrama-de-classes.png
+│   │
+│   └── 02-diagrama-de-objetos/
+│       ├── editavel.md
+│       ├── explicacao.md
+│       ├── exportacao.md
+│       └── diagrama-de-objetos.png
+│
+├── 05-comportamento/
+│   ├── 01-diagrama-de-sequencia/
+│   │   ├── editavel.md
+│   │   ├── explicacao.md
+│   │   ├── exportacao.md
+│   │   └── diagrama-de-sequencia.png
+│   │
+│   ├── 02-diagrama-de-atividades/
+│   │   ├── editavel.md
+│   │   ├── explicacao.md
+│   │   ├── exportacao.md
+│   │   └── diagrama-de-atividades.png
+│   │
+│   ├── 03-diagrama-de-maquina-de-estados/
+│   │   ├── editavel.md
+│   │   ├── explicacao.md
+│   │   ├── exportacao.md
+│   │   └── diagrama-de-maquina-de-estados.png
+│   │
+│   └── 04-diagrama-de-comunicacao/
+│       ├── editavel.md
+│       ├── explicacao.md
+│       ├── exportacao.md
+│       └── diagrama-de-comunicacao.png
+│
+├── 06-arquitetura/
+│   ├── 01-diagrama-de-pacotes/
+│   │   ├── editavel.md
+│   │   ├── explicacao.md
+│   │   ├── exportacao.md
+│   │   └── diagrama-de-pacotes.png
+│   │
+│   ├── 02-diagrama-de-componentes/
+│   │   ├── editavel.md
+│   │   ├── explicacao.md
+│   │   ├── exportacao.md
+│   │   └── diagrama-de-componentes.png
+│   │
+│   └── 03-diagrama-de-implantacao/
+│       ├── editavel.md
+│       ├── explicacao.md
+│       ├── exportacao.md
+│       └── diagrama-de-implantacao.png
+│
+├── 07-persistencia/
+│   ├── der.md
+│   ├── modelo-relacional.md
+│   ├── dicionario-de-dados.md
+│   └── mapeamento-objeto-relacional.md
+│
+├── 08-qualidade-normas/
+│   ├── plano-de-qualidade.md
+│   └── autoavaliacao.md
+│
+├── 09-rastreabilidade/
+│   └── matriz-de-rastreabilidade.md
+│
+├── 10-dossie/
+│   └── dossie-consolidado.pdf
+│
+└── 11-pitch/
+    ├── roteiro.md
+    └── video-pitch.mp4
+
 ```
 
 ### Organização dos documentos
