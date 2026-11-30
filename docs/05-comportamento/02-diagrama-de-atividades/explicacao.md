@@ -4,7 +4,7 @@ O diagrama de atividades representa o fluxo do processo de realização de um ag
 
 ## 1. Participantes e responsabilidades
 
-O diagrama está dividido em duas raias (*swimlanes*), que representam os responsáveis pelas atividades:
+O diagrama está dividido em duas raias, que representam os responsáveis pelas atividades:
 
 - **Recepcionista:** responsável por selecionar ou cadastrar o paciente, selecionar o profissional e a unidade e informar a data e o horário desejados.
 - **Sistema:** responsável por validar o vínculo profissional com a unidade, verificar a disponibilidade e os conflitos de horário, registrar o agendamento e criar o vínculo entre paciente e psicólogo quando necessário.
