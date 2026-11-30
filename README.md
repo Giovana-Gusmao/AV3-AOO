@@ -275,11 +275,12 @@ docs/
 
 | Integrante | RA | Função |
 |---|---|---|
-| Andrei Kevin | 2250110513 | Analista de Requisitos e Negócio |
+| Andrei Kevin Rodrigues Bispo | 2250110513 | Analista de Requisitos e Negócio |
 | Giovana Gusmão Santos | 2250105975 | Casos de Uso e Modelagem Comportamental |
-| Saulo Freitas | 2250103341 | Projetista Orientado a Objetos |
-| Pedro Henrique Oliveira do Nascimento | 2250100010 | Arquiteto de Software e Dados |
 | Paulo Henrique Leal Azevedo | 2250100092 | Qualidade, Rastreabilidade e Integração |
+| Pedro Henrique Oliveira do Nascimento | 2250100010 | Arquiteto de Software e Dados |
+| Saulo Rafael Almeida de Freitas  | 2250103341 | Projetista Orientado a Objetos |
+
 
 
 
