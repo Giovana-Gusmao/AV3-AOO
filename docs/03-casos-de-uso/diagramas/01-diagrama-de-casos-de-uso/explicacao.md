@@ -1,21 +1,33 @@
-# Diagrama de Casos de Uso
+### Atores e Fronteira do Sistema
 
-## 1. Objetivo
+**Objetivo do Artefato:**
+Estes três diagramas de casos de uso (Recepcionista, Psicólogo e Administrador) têm como objetivo delimitar o escopo funcional da plataforma de gestão para organizações de psicologia, identificando o que cada ator pode fazer dentro do sistema (a fronteira do sistema). Eles servem como um contrato visual das responsabilidades de cada perfil.
 
-O Diagrama de Casos de Uso tem como objetivo representar as funcionalidades do sistema de gerenciamento da clínica de psicologia e demonstrar como os diferentes atores interagem com a plataforma. A modelagem permite identificar as responsabilidades de cada perfil de usuário e as funcionalidades disponíveis para cada um.
+**Como Ler os Diagramas:**
+* **Atores (bonecos):** Representam os perfis de usuário (Recepcionista, Psicólogo e Administrador). O administrador herda as permissões gerais, por isso tem o maior número de casos de uso.
+* **Casos de Uso (elipses):** As funcionalidades (UC-01 a UC-30) estão nomeadas com seus respectivos identificadores, mantendo o padrão da matriz de rastreabilidade.
+* **Relações `<<include>>` (seta tracejada apontando para o UC incluído):** Indica uma dependência obrigatória. Por exemplo, para "Realizar agendamento" (UC-16), o sistema obrigatoriamente precisa executar "Consultar disponibilidade" (UC-15) e "Pesquisar paciente" (UC-11).
+* **Relações `<<extend>>` (seta tracejada apontando para o UC base):** Indica um comportamento opcional ou de exceção. Por exemplo, o "Sugerir horários alternativos" (UC-30) só ocorre (estende) se houver uma falha no fluxo principal de agendamento ou reagendamento (quando o horário não está disponível).
 
-## 2. Descrição
+---
 
-O diagrama está organizado em três partes, representando os atores Administrador, Recepcionista e Psicólogo, dentro do contexto da plataforma.
+**1. Recepcionista**
 
-O **Administrador** possui acesso às funcionalidades de autenticação, gerenciamento de usuários, ativação e bloqueio de usuários, gerenciamento de perfis e permissões, gerenciamento de unidades e profissionais, vinculação de psicólogos às unidades, consulta de profissionais por unidade, visualização do painel geral e consulta de auditoria. Também estão representadas as funcionalidades de gerenciamento de áreas de atuação e associação dessas áreas aos psicólogos.
+* **Relação com o Sistema:** Foca no fluxo operacional diário e no atendimento ao paciente. A recepcionista gerencia a linha de frente (cadastro, agendamento, cancelamento, reagendamento) e o sistema garante as regras de negócio por trás (ex: não permitir conflito de horários e sugerir alternativas sem reservar automaticamente).
 
-O **Recepcionista** possui acesso à autenticação e às funcionalidades relacionadas ao gerenciamento administrativo dos pacientes e dos agendamentos. Entre elas estão cadastrar e pesquisar pacientes, atualizar dados administrativos, consultar disponibilidade para agendamento, realizar agendamentos, confirmar, cancelar e reagendar consultas. O diagrama também apresenta a funcionalidade de registrar não comparecimento.
+---
 
-O **Psicólogo** possui acesso à autenticação, ao gerenciamento de sua disponibilidade, à consulta de sua agenda, à consulta de pacientes vinculados, ao registro de atendimentos, à consulta do histórico de atendimento e à correção de registros de atendimento.
+**2. Psicólogo**
 
-Além das associações entre os atores e os casos de uso, o diagrama apresenta relacionamentos entre funcionalidades, utilizando os mecanismos de inclusão (include) e extensão (extend), para representar dependências e comportamentos complementares entre determinados casos de uso.
+* **Relação com o Sistema:** Foca na atuação clínica e na gestão de sua própria rotina. O psicólogo gerencia a disponibilidade, consulta sua agenda (sem poder alterá-la por aqui), acessa apenas os pacientes que possuem vínculo e registra/corrige os atendimentos com versionamento de histórico.
 
-## 3. Finalidade
+---
 
-A representação permite visualizar a divisão das funcionalidades entre os diferentes perfis de usuário, contribuindo para a compreensão do escopo do sistema e das responsabilidades de cada ator. O diagrama também serve como referência para o desenvolvimento e a validação das funcionalidades, mantendo a relação entre os casos de uso, os requisitos e as regras de negócio.
+**3. Administrador**
+
+* **Relação com o Sistema:** Foca na gestão estrutural e na segurança do negócio. O administrador gerencia os usuários, permissões, unidades, áreas de atuação e tem acesso à auditoria do sistema, mas sem acesso ao conteúdo clínico dos atendimentos (garantindo a privacidade/RN-007).
+
+---
+
+**Rastreabilidade:** 
+Todos os UCs presentes nestes diagramas estão mapeados na matriz (`AV3_MTZ_01`) e ligados aos Requisitos Funcionais (RF), Regras de Negócio (RN) e às especificações textuais detalhadas no Apêndice B do dossiê.
