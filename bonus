@@ -1,0 +1,523 @@
+-- =============================================================================
+-- Plataforma de Gestão de Psicologia — AV3 AOO (Modelagem Orientada a Objetos)
+-- Script DDL BÔNUS TÉCNICO destinado ao MySQL 8.0.16 ou superior (InnoDB).
+-- Versão MySQL adaptada do DDL PostgreSQL consolidado (Etapas 1 a 5).
+-- Estrutura: 18 tabelas e 20 chaves estrangeiras (idêntica ao DER lógico).
+-- Ordem de execução: este arquivo inteiro, em um servidor sem o banco
+-- 'plataforma_psicologia'. Execute com o cliente 'mysql' ou MySQL Workbench.
+-- Nenhum dado real de paciente deve ser inserido (RES-007).
+--
+-- Requisitos de versão:
+--   * 8.0.13+  : DEFAULT (UUID()) como expressão
+--   * 8.0.16+  : restrições CHECK efetivamente aplicadas
+--
+-- O QUE MUDA EM RELAÇÃO AO POSTGRESQL (e por quê)
+-- -----------------------------------------------------------------------------
+--  Recurso PostgreSQL                 Equivalente adotado no MySQL
+--  uuid / gen_random_uuid()           CHAR(36) DEFAULT (UUID())
+--  boolean                            BOOLEAN (TINYINT(1))
+--  timestamp                          DATETIME
+--  índice único parcial (WHERE ativo) coluna gerada 'ativo_unico' (1 ou NULL)
+--                                     + índice UNIQUE (NULL não colide)
+--  EXCLUDE USING gist (sobreposição)  procedimentos + gatilhos BEFORE
+--                                     INSERT/UPDATE, com bloqueio por psicólogo
+--  gatilho BEFORE TRUNCATE            não existe no MySQL; mitigado com
+--                                     privilégios (seção 9)
+--  COMMENT ON ...                     COMMENT inline em tabelas e colunas
+--  BEGIN/COMMIT em torno do DDL       DDL no MySQL faz commit implícito
+--
+-- MAPEAMENTO CLASSE ↔ TABELA (modelo de domínio → modelo relacional)
+-- -----------------------------------------------------------------------------
+--  Classe de domínio              Tabela                      Observação
+--  Usuario                        usuario
+--  Administrador, Recepcionista   (sem tabela própria)        identificados pelo
+--                                                             perfil em usuario_perfil
+--  Psicologo (herda de Usuario)   psicologo                   herança: tabela por
+--                                                             subclasse, PK = FK
+--  Perfil                         perfil
+--  Permissao                      permissao
+--  Perfil *—* Permissao           perfil_permissao            associativa N:N
+--  Usuario *—* Perfil             usuario_perfil              associativa N:N
+--  Organizacao                    organizacao
+--  Unidade                        unidade
+--  AreaAtuacao                    area_atuacao
+--  Psicologo *—* AreaAtuacao      psicologo_area_atuacao      associativa N:N
+--  VinculoProfissional            vinculo_profissional        histórico
+--  Paciente                       paciente
+--  VinculoPsicologoPaciente       vinculo_psicologo_paciente  histórico
+--  Disponibilidade                disponibilidade
+--  Agendamento                    agendamento                 enum SituacaoAgendamento
+--                                                             → varchar + CHECK
+--  Atendimento                    atendimento                 0..1 por agendamento
+--  VersaoAtendimento              atendimento_versao          composição (1..*)
+--  RegistroAuditoria              auditoria
+--
+-- NORMALIZAÇÃO: todas as tabelas estão em 3FN. Atendimento não repete psicólogo
+-- nem paciente (derivam do agendamento); permissões e perfis ficam em tabelas
+-- próprias, com associativas para os N:N; vínculos têm histórico em linhas
+-- próprias, sem listas ou colunas repetidas.
+--
+-- EXCLUSÃO/INATIVAÇÃO: todas as FKs usam ON DELETE RESTRICT e ON UPDATE
+-- RESTRICT. Registros não são apagados; são inativados (ativo/ativa = false)
+-- ou encerrados (data_fim preenchida), preservando o histórico.
+-- =============================================================================
+
+CREATE DATABASE IF NOT EXISTS plataforma_psicologia
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_0900_ai_ci;
+
+USE plataforma_psicologia;
+
+SET NAMES utf8mb4;
+
+-- -----------------------------------------------------------------------------
+-- 1. Controle de acesso
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE perfil (
+    id_perfil  CHAR(36)     NOT NULL DEFAULT (UUID()),
+    nome       VARCHAR(50)  NOT NULL,
+    descricao  VARCHAR(200) NULL,
+    CONSTRAINT pk_perfil PRIMARY KEY (id_perfil),
+    CONSTRAINT uq_perfil_nome UNIQUE (nome)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Perfil: conjunto de responsabilidades atribuído a usuários (RF-004).';
+
+CREATE TABLE permissao (
+    id_permissao CHAR(36)     NOT NULL DEFAULT (UUID()),
+    codigo       VARCHAR(60)  NOT NULL,
+    descricao    VARCHAR(200) NOT NULL,
+    CONSTRAINT pk_permissao PRIMARY KEY (id_permissao),
+    CONSTRAINT uq_permissao_codigo UNIQUE (codigo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Permissão: autorização atômica sobre uma funcionalidade ou informação (RF-027).';
+
+CREATE TABLE perfil_permissao (
+    id_perfil    CHAR(36) NOT NULL,
+    id_permissao CHAR(36) NOT NULL,
+    CONSTRAINT pk_perfil_permissao PRIMARY KEY (id_perfil, id_permissao),
+    CONSTRAINT fk_perfil_permissao_perfil FOREIGN KEY (id_perfil)
+        REFERENCES perfil (id_perfil) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_perfil_permissao_permissao FOREIGN KEY (id_permissao)
+        REFERENCES permissao (id_permissao) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Associativa N:N entre perfil e permissão. Remoção permitida quando autorizada, com auditoria.';
+
+CREATE TABLE usuario (
+    id_usuario CHAR(36)     NOT NULL DEFAULT (UUID()),
+    nome       VARCHAR(120) NOT NULL,
+    email      VARCHAR(150) NOT NULL,
+    hash_senha VARCHAR(255) NOT NULL COMMENT 'Senha protegida por hash; nunca texto puro (RNF-002, RES-008).',
+    ativo      BOOLEAN      NOT NULL DEFAULT TRUE COMMENT 'false = acesso bloqueado.',
+    CONSTRAINT pk_usuario PRIMARY KEY (id_usuario),
+    CONSTRAINT uq_usuario_email UNIQUE (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Usuário que acessa a plataforma (RF-001 a RF-003).';
+
+CREATE TABLE usuario_perfil (
+    id_usuario CHAR(36) NOT NULL,
+    id_perfil  CHAR(36) NOT NULL,
+    CONSTRAINT pk_usuario_perfil PRIMARY KEY (id_usuario, id_perfil),
+    CONSTRAINT fk_usuario_perfil_usuario FOREIGN KEY (id_usuario)
+        REFERENCES usuario (id_usuario) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_usuario_perfil_perfil FOREIGN KEY (id_perfil)
+        REFERENCES perfil (id_perfil) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Associativa N:N entre usuário e perfil (zero ou muitos nos dois lados).';
+
+-- -----------------------------------------------------------------------------
+-- 2. Estrutura da organização
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE organizacao (
+    id_organizacao CHAR(36)     NOT NULL DEFAULT (UUID()),
+    nome           VARCHAR(120) NOT NULL,
+    CONSTRAINT pk_organizacao PRIMARY KEY (id_organizacao),
+    CONSTRAINT uq_organizacao_nome UNIQUE (nome)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Organização responsável pela plataforma (uma única nesta versão, RES-006). A cardinalidade mínima de uma unidade por organização é garantida pela aplicação.';
+
+CREATE TABLE unidade (
+    id_unidade     CHAR(36)     NOT NULL DEFAULT (UUID()),
+    id_organizacao CHAR(36)     NOT NULL,
+    nome           VARCHAR(100) NOT NULL,
+    endereco       VARCHAR(200) NULL,
+    ativa          BOOLEAN      NOT NULL DEFAULT TRUE,
+    CONSTRAINT pk_unidade PRIMARY KEY (id_unidade),
+    CONSTRAINT uq_unidade_organizacao_nome UNIQUE (id_organizacao, nome),
+    CONSTRAINT fk_unidade_organizacao FOREIGN KEY (id_organizacao)
+        REFERENCES organizacao (id_organizacao) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Clínica ou local de atendimento (RF-005). Inativada com ativa = false, nunca apagada.';
+
+CREATE TABLE area_atuacao (
+    id_area_atuacao CHAR(36)     NOT NULL DEFAULT (UUID()),
+    nome            VARCHAR(80)  NOT NULL,
+    descricao       VARCHAR(200) NULL,
+    CONSTRAINT pk_area_atuacao PRIMARY KEY (id_area_atuacao),
+    CONSTRAINT uq_area_atuacao_nome UNIQUE (nome)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Área de atuação da Psicologia (RF-032, RNF-009).';
+
+-- -----------------------------------------------------------------------------
+-- 3. Psicólogo e vínculo profissional
+-- -----------------------------------------------------------------------------
+
+-- Herança: tabela por subclasse, com PK = FK para usuario.
+CREATE TABLE psicologo (
+    id_usuario            CHAR(36)    NOT NULL,
+    registro_profissional VARCHAR(20) NOT NULL COMMENT 'Registro no CRP (RF-006).',
+    CONSTRAINT pk_psicologo PRIMARY KEY (id_usuario),
+    CONSTRAINT uq_psicologo_registro UNIQUE (registro_profissional),
+    CONSTRAINT fk_psicologo_usuario FOREIGN KEY (id_usuario)
+        REFERENCES usuario (id_usuario) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Especialização de usuario (herança por tabela de subclasse). Existe se e somente se o usuário tem o perfil Psicólogo (validado pelo serviço).';
+
+CREATE TABLE psicologo_area_atuacao (
+    id_psicologo    CHAR(36) NOT NULL,
+    id_area_atuacao CHAR(36) NOT NULL,
+    CONSTRAINT pk_psicologo_area_atuacao PRIMARY KEY (id_psicologo, id_area_atuacao),
+    CONSTRAINT fk_psi_area_psicologo FOREIGN KEY (id_psicologo)
+        REFERENCES psicologo (id_usuario) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_psi_area_area FOREIGN KEY (id_area_atuacao)
+        REFERENCES area_atuacao (id_area_atuacao) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Associativa N:N entre psicólogo e área de atuação (RF-033). A PK composta impede associação duplicada (CA-017.3). A regra RN-022 é validada pelo serviço.';
+
+CREATE TABLE vinculo_profissional (
+    id_vinculo_profissional CHAR(36) NOT NULL DEFAULT (UUID()),
+    id_psicologo            CHAR(36) NOT NULL,
+    id_unidade              CHAR(36) NOT NULL,
+    data_inicio             DATE     NOT NULL,
+    data_fim                DATE     NULL,
+    ativo                   BOOLEAN  NOT NULL DEFAULT TRUE,
+    -- Coluna gerada: vale 1 quando o vínculo está ativo e NULL quando encerrado.
+    -- O MySQL não tem índice único parcial; como NULL não colide em índice
+    -- UNIQUE, o índice abaixo permite um único vínculo ativo e vários encerrados.
+    ativo_unico             TINYINT  GENERATED ALWAYS AS (IF(ativo, 1, NULL)) VIRTUAL,
+    CONSTRAINT pk_vinculo_profissional PRIMARY KEY (id_vinculo_profissional),
+    CONSTRAINT fk_vinculo_prof_psicologo FOREIGN KEY (id_psicologo)
+        REFERENCES psicologo (id_usuario) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_vinculo_prof_unidade FOREIGN KEY (id_unidade)
+        REFERENCES unidade (id_unidade) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT ck_vinculo_prof_periodo
+        CHECK (data_fim IS NULL OR data_fim >= data_inicio),
+    CONSTRAINT ck_vinculo_prof_ativo_fim
+        CHECK ((ativo AND data_fim IS NULL) OR (NOT ativo AND data_fim IS NOT NULL)),
+    -- Um único vínculo ativo por psicólogo e unidade (CA-002.5).
+    CONSTRAINT uq_vinculo_prof_ativo UNIQUE (id_psicologo, id_unidade, ativo_unico)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Vínculo psicólogo x unidade com histórico (RN-001 a RN-003, RF-007). Encerrar = preencher data_fim e ativo = false.';
+
+-- -----------------------------------------------------------------------------
+-- 4. Paciente e vínculo psicólogo-paciente
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE paciente (
+    id_paciente     CHAR(36)     NOT NULL DEFAULT (UUID()),
+    nome            VARCHAR(120) NOT NULL,
+    data_nascimento DATE         NULL,
+    telefone        VARCHAR(20)  NOT NULL,
+    email           VARCHAR(150) NULL,
+    ativo           BOOLEAN      NOT NULL DEFAULT TRUE
+        COMMENT 'Situação cadastral. Inativo não recebe novos agendamentos nem reagendamentos; a inativação é impedida com agendamentos futuros AGENDADO/CONFIRMADO (validado pela aplicação, em transação, com auditoria).',
+    CONSTRAINT pk_paciente PRIMARY KEY (id_paciente),
+    -- Apoia a pesquisa e a verificação de duplicidade feita pelo serviço (CA-005.1, CA-005.5).
+    INDEX ix_paciente_nome_telefone (nome, telefone)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Dados administrativos do paciente (RF-010 a RF-012, RF-034, RF-035). Obrigatórios apenas nome e telefone (CA-005.3). O paciente não é usuário do sistema (PRE-004). Situação cadastral gerida só pelo administrador (RN-023, RN-024).';
+
+CREATE TABLE vinculo_psicologo_paciente (
+    id_vinculo_paciente CHAR(36) NOT NULL DEFAULT (UUID()),
+    id_psicologo        CHAR(36) NOT NULL,
+    id_paciente         CHAR(36) NOT NULL,
+    data_inicio         DATE     NOT NULL,
+    data_fim            DATE     NULL,
+    ativo               BOOLEAN  NOT NULL DEFAULT TRUE,
+    ativo_unico         TINYINT  GENERATED ALWAYS AS (IF(ativo, 1, NULL)) VIRTUAL,
+    CONSTRAINT pk_vinculo_psicologo_paciente PRIMARY KEY (id_vinculo_paciente),
+    CONSTRAINT fk_vinculo_pac_psicologo FOREIGN KEY (id_psicologo)
+        REFERENCES psicologo (id_usuario) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_vinculo_pac_paciente FOREIGN KEY (id_paciente)
+        REFERENCES paciente (id_paciente) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT ck_vinculo_pac_periodo
+        CHECK (data_fim IS NULL OR data_fim >= data_inicio),
+    CONSTRAINT ck_vinculo_pac_ativo_fim
+        CHECK ((ativo AND data_fim IS NULL) OR (NOT ativo AND data_fim IS NOT NULL)),
+    CONSTRAINT uq_vinculo_pac_ativo UNIQUE (id_psicologo, id_paciente, ativo_unico)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Vínculo psicólogo x paciente com histórico (RN-004 a RN-006, RF-022). Criado no primeiro agendamento válido, na mesma transação. Cancelar consulta ou inativar o paciente não elimina o vínculo nem seu histórico.';
+
+-- -----------------------------------------------------------------------------
+-- 5. Agenda
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE disponibilidade (
+    id_disponibilidade CHAR(36) NOT NULL DEFAULT (UUID()),
+    id_psicologo       CHAR(36) NOT NULL,
+    id_unidade         CHAR(36) NOT NULL,
+    inicio_em          DATETIME NOT NULL,
+    fim_em             DATETIME NOT NULL,
+    ativa              BOOLEAN  NOT NULL DEFAULT TRUE,
+    CONSTRAINT pk_disponibilidade PRIMARY KEY (id_disponibilidade),
+    CONSTRAINT fk_disponibilidade_psicologo FOREIGN KEY (id_psicologo)
+        REFERENCES psicologo (id_usuario) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_disponibilidade_unidade FOREIGN KEY (id_unidade)
+        REFERENCES unidade (id_unidade) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT ck_disponibilidade_periodo CHECK (fim_em > inicio_em),
+    INDEX ix_disponibilidade_psicologo_inicio (id_psicologo, inicio_em)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Período em que o psicólogo atende em uma unidade (RN-008, RF-013). Períodos ativos do mesmo psicólogo não se sobrepõem, inclusive entre unidades (gatilhos trg_disponibilidade_*). O vínculo profissional ativo com a unidade é validado pelo serviço (CA-010.1).';
+
+CREATE TABLE agendamento (
+    id_agendamento     CHAR(36)    NOT NULL DEFAULT (UUID()),
+    id_paciente        CHAR(36)    NOT NULL,
+    id_psicologo       CHAR(36)    NOT NULL,
+    id_unidade         CHAR(36)    NOT NULL,
+    inicio_em          DATETIME    NOT NULL,
+    fim_em             DATETIME    NOT NULL,
+    situacao           VARCHAR(20) NOT NULL
+        COMMENT 'Ciclo de vida (RN-014): AGENDADO, CONFIRMADO, REALIZADO, CANCELADO, NAO_COMPARECEU. REALIZADO ocorre a partir de CONFIRMADO, após gravar atendimento e primeira versão, na mesma transação.',
+    chave_idempotencia CHAR(36)    NOT NULL
+        COMMENT 'UUID gerado pela interface por tentativa de agendamento (RNF-011); controle distinto da regra de conflito de horário.',
+    CONSTRAINT pk_agendamento PRIMARY KEY (id_agendamento),
+    CONSTRAINT fk_agendamento_paciente FOREIGN KEY (id_paciente)
+        REFERENCES paciente (id_paciente) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_agendamento_psicologo FOREIGN KEY (id_psicologo)
+        REFERENCES psicologo (id_usuario) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_agendamento_unidade FOREIGN KEY (id_unidade)
+        REFERENCES unidade (id_unidade) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT ck_agendamento_periodo CHECK (fim_em > inicio_em),
+    CONSTRAINT ck_agendamento_situacao
+        CHECK (situacao IN ('AGENDADO', 'CONFIRMADO', 'REALIZADO', 'CANCELADO', 'NAO_COMPARECEU')),
+    -- Idempotência (RNF-011): a mesma solicitação reenviada não duplica.
+    CONSTRAINT uq_agendamento_chave_idempotencia UNIQUE (chave_idempotencia),
+    INDEX ix_agendamento_paciente (id_paciente),
+    INDEX ix_agendamento_unidade_inicio (id_unidade, inicio_em),
+    INDEX ix_agendamento_psicologo_inicio (id_psicologo, inicio_em)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Consulta marcada (RN-009 a RN-014, RN-023, RF-016 a RF-021, RF-030, RF-031). Sem conflito de horário por psicólogo, inclusive entre unidades (RN-012, RNF-012), garantido pelos gatilhos trg_agendamento_*. CANCELADO e NAO_COMPARECEU não bloqueiam o período.';
+
+-- -----------------------------------------------------------------------------
+-- 6. Atendimento
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE atendimento (
+    id_atendimento CHAR(36) NOT NULL DEFAULT (UUID()),
+    id_agendamento CHAR(36) NOT NULL,
+    data_registro  DATETIME NOT NULL,
+    CONSTRAINT pk_atendimento PRIMARY KEY (id_atendimento),
+    CONSTRAINT uq_atendimento_agendamento UNIQUE (id_agendamento),
+    CONSTRAINT fk_atendimento_agendamento FOREIGN KEY (id_agendamento)
+        REFERENCES agendamento (id_agendamento) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Registro profissional de uma consulta (RN-015 a RN-017, RF-024, RF-031). No máximo um por agendamento. Psicólogo e paciente derivam do agendamento (3FN). Gravado, com a primeira versão, na mesma transação que atualiza o agendamento para REALIZADO.';
+
+CREATE TABLE atendimento_versao (
+    id_versao             CHAR(36)     NOT NULL DEFAULT (UUID()),
+    id_atendimento        CHAR(36)     NOT NULL,
+    versao                INT          NOT NULL,
+    conteudo_profissional TEXT         NOT NULL
+        COMMENT 'Conteúdo sigiloso (RNF-004). Dados fictícios apenas (RES-007).',
+    data_registro         DATETIME     NOT NULL,
+    motivo                VARCHAR(200) NULL,
+    CONSTRAINT pk_atendimento_versao PRIMARY KEY (id_versao),
+    CONSTRAINT fk_atendimento_versao_atendimento FOREIGN KEY (id_atendimento)
+        REFERENCES atendimento (id_atendimento) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT uq_atendimento_versao UNIQUE (id_atendimento, versao),
+    CONSTRAINT ck_atendimento_versao_numero CHECK (versao >= 1),
+    CONSTRAINT ck_atendimento_versao_motivo CHECK (versao = 1 OR motivo IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Versão do conteúdo profissional (RN-015, RN-017, RN-018, RF-024, RF-026). Correções geram nova versão, com motivo; a vigente é a de maior número. Protegida contra UPDATE e DELETE por gatilhos (composição: 1 atendimento possui 1..* versões).';
+
+-- -----------------------------------------------------------------------------
+-- 7. Auditoria
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE auditoria (
+    id_auditoria           CHAR(36)    NOT NULL DEFAULT (UUID()),
+    id_usuario             CHAR(36)    NOT NULL,
+    acao                   VARCHAR(60) NOT NULL,
+    entidade_afetada       VARCHAR(60) NOT NULL,
+    identificador_entidade CHAR(36)    NULL,
+    data_hora              DATETIME    NOT NULL,
+    detalhes               TEXT        NULL
+        COMMENT 'Informações complementares estruturadas (ex.: valores anteriores e novos de um reagendamento), sem conteúdo profissional sigiloso.',
+    CONSTRAINT pk_auditoria PRIMARY KEY (id_auditoria),
+    CONSTRAINT fk_auditoria_usuario FOREIGN KEY (id_usuario)
+        REFERENCES usuario (id_usuario) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    INDEX ix_auditoria_usuario_data (id_usuario, data_hora),
+    INDEX ix_auditoria_entidade (entidade_afetada, identificador_entidade)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='Registro de operações relevantes (RN-021, RN-023, RN-024, RF-028, RF-029, RF-034, RF-035). Somente inserção.';
+
+-- -----------------------------------------------------------------------------
+-- 8. Regras que o PostgreSQL resolvia com EXCLUDE e imutabilidade (gatilhos)
+-- -----------------------------------------------------------------------------
+
+DELIMITER $$
+
+-- 8.1 Sem sobreposição de disponibilidades ativas do mesmo psicólogo.
+-- Bloqueia a linha do psicólogo (FOR UPDATE) para serializar inserções
+-- concorrentes e evitar que duas transações aprovem períodos conflitantes.
+CREATE PROCEDURE sp_validar_disponibilidade(
+    IN p_id        CHAR(36),
+    IN p_psicologo CHAR(36),
+    IN p_inicio    DATETIME,
+    IN p_fim       DATETIME
+)
+BEGIN
+    DECLARE v_trava CHAR(36);
+
+    SELECT id_usuario INTO v_trava
+      FROM psicologo
+     WHERE id_usuario = p_psicologo
+     FOR UPDATE;
+
+    IF EXISTS (
+        SELECT 1
+          FROM disponibilidade d
+         WHERE d.id_psicologo = p_psicologo
+           AND d.ativa = TRUE
+           AND NOT (d.id_disponibilidade <=> p_id)
+           AND d.inicio_em < p_fim
+           AND d.fim_em    > p_inicio
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Disponibilidade sobrepõe outro período ativo do mesmo psicólogo.';
+    END IF;
+END$$
+
+-- 8.2 Conflito de horário (RN-012, RNF-012): AGENDADO, CONFIRMADO e REALIZADO
+-- bloqueiam o período; CANCELADO e NAO_COMPARECEU não bloqueiam.
+CREATE PROCEDURE sp_validar_agendamento(
+    IN p_id        CHAR(36),
+    IN p_psicologo CHAR(36),
+    IN p_inicio    DATETIME,
+    IN p_fim       DATETIME
+)
+BEGIN
+    DECLARE v_trava CHAR(36);
+
+    SELECT id_usuario INTO v_trava
+      FROM psicologo
+     WHERE id_usuario = p_psicologo
+     FOR UPDATE;
+
+    IF EXISTS (
+        SELECT 1
+          FROM agendamento a
+         WHERE a.id_psicologo = p_psicologo
+           AND a.situacao IN ('AGENDADO', 'CONFIRMADO', 'REALIZADO')
+           AND NOT (a.id_agendamento <=> p_id)
+           AND a.inicio_em < p_fim
+           AND a.fim_em    > p_inicio
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Conflito de horário: o psicólogo já possui agendamento neste período.';
+    END IF;
+END$$
+
+CREATE TRIGGER trg_disponibilidade_bi BEFORE INSERT ON disponibilidade
+FOR EACH ROW
+BEGIN
+    IF NEW.ativa = TRUE THEN
+        CALL sp_validar_disponibilidade(NEW.id_disponibilidade, NEW.id_psicologo, NEW.inicio_em, NEW.fim_em);
+    END IF;
+END$$
+
+CREATE TRIGGER trg_disponibilidade_bu BEFORE UPDATE ON disponibilidade
+FOR EACH ROW
+BEGIN
+    IF NEW.ativa = TRUE THEN
+        CALL sp_validar_disponibilidade(NEW.id_disponibilidade, NEW.id_psicologo, NEW.inicio_em, NEW.fim_em);
+    END IF;
+END$$
+
+CREATE TRIGGER trg_agendamento_bi BEFORE INSERT ON agendamento
+FOR EACH ROW
+BEGIN
+    IF NEW.situacao IN ('AGENDADO', 'CONFIRMADO', 'REALIZADO') THEN
+        CALL sp_validar_agendamento(NEW.id_agendamento, NEW.id_psicologo, NEW.inicio_em, NEW.fim_em);
+    END IF;
+END$$
+
+CREATE TRIGGER trg_agendamento_bu BEFORE UPDATE ON agendamento
+FOR EACH ROW
+BEGIN
+    IF NEW.situacao IN ('AGENDADO', 'CONFIRMADO', 'REALIZADO') THEN
+        CALL sp_validar_agendamento(NEW.id_agendamento, NEW.id_psicologo, NEW.inicio_em, NEW.fim_em);
+    END IF;
+END$$
+
+-- 8.3 Imutabilidade (RN-018, RN-021): versões de atendimento e auditoria
+-- aceitam apenas inserção.
+CREATE TRIGGER trg_atendimento_versao_bu BEFORE UPDATE ON atendimento_versao
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'A tabela atendimento_versao é imutável: UPDATE não é permitido.';
+END$$
+
+CREATE TRIGGER trg_atendimento_versao_bd BEFORE DELETE ON atendimento_versao
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'A tabela atendimento_versao é imutável: DELETE não é permitido.';
+END$$
+
+CREATE TRIGGER trg_auditoria_bu BEFORE UPDATE ON auditoria
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'A tabela auditoria é imutável: UPDATE não é permitido.';
+END$$
+
+CREATE TRIGGER trg_auditoria_bd BEFORE DELETE ON auditoria
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'A tabela auditoria é imutável: DELETE não é permitido.';
+END$$
+
+DELIMITER ;
+
+-- -----------------------------------------------------------------------------
+-- 9. Privilégios (substitui o gatilho BEFORE TRUNCATE, inexistente no MySQL)
+-- -----------------------------------------------------------------------------
+-- TRUNCATE exige o privilégio DROP. A conta usada pela aplicação não deve
+-- possuí-lo, e em auditoria e atendimento_versao deve ter apenas SELECT e
+-- INSERT. Exemplo (ajuste usuário e senha; não use esta senha em produção):
+--
+--   CREATE USER 'app_psicologia'@'%' IDENTIFIED BY 'trocar-esta-senha';
+--   GRANT SELECT, INSERT, UPDATE, DELETE ON plataforma_psicologia.* TO 'app_psicologia'@'%';
+--   REVOKE UPDATE, DELETE ON plataforma_psicologia.auditoria          FROM 'app_psicologia'@'%';
+--   REVOKE UPDATE, DELETE ON plataforma_psicologia.atendimento_versao FROM 'app_psicologia'@'%';
+--
+-- (Os gatilhos já bloqueiam UPDATE e DELETE; o REVOKE é defesa adicional.)
+-- O MySQL não permite REVOKE parcial de um GRANT em nível de banco quando
+-- 'partial_revokes' está desligada; nesse caso conceda por tabela.
+
+-- =============================================================================
+-- 10. REGRAS DE NEGÓCIO MANTIDAS NA CAMADA DE APLICAÇÃO
+-- =============================================================================
+-- O DDL define estrutura, chaves, restrições, índices e gatilhos. As regras
+-- abaixo continuam sob responsabilidade dos serviços, em transação:
+--  * Usuários e acesso (RF-001 a RF-004, RF-027, RN-019, RN-020): bloqueio impede
+--    novas autenticações e revoga sessões; o perfil Psicólogo exige linha em
+--    psicologo, coordenada com a atribuição do perfil.
+--  * Vínculo e áreas (RN-001 a RN-003, RN-008, RN-022): disponibilidade exige
+--    vínculo profissional ativo; psicólogo ativo tem ao menos uma área.
+--  * Situação do paciente (RN-023, RN-024, RF-035): só o administrador inativa
+--    ou reativa; inativação impedida com agendamentos futuros AGENDADO/CONFIRMADO;
+--    paciente inativo não recebe agendamento nem reagendamento.
+--  * Agendamento (RN-004, RN-011 a RN-013, RF-016, RF-020 a RF-022, RNF-011):
+--    autorização, paciente ativo, vínculo profissional ativo, disponibilidade
+--    cobrindo todo o período, ausência de conflito e idempotência. O vínculo
+--    psicólogo-paciente é criado no primeiro agendamento válido, na mesma
+--    transação do agendamento e da auditoria.
+--  * Atendimento (RN-015 a RN-018, RF-024 a RF-026): só o psicólogo responsável,
+--    com agendamento CONFIRMADO; atendimento, primeira versão, mudança para
+--    REALIZADO e auditoria ocorrem em uma única transação.
+-- =============================================================================
