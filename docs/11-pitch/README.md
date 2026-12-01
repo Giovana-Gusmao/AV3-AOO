@@ -10,3 +10,9 @@ Esta pasta reúne os materiais referentes ao pitch do projeto, incluindo o rotei
 ## Objetivo
 
 Apresentar de forma organizada a proposta do sistema, seu contexto, suas funcionalidades e os principais aspectos desenvolvidos ao longo do projeto.
+
+## Vídeo
+
+O vídeo final do pitch está disponível no YouTube:
+
+https://youtu.be/-rtM71UDigs
