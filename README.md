@@ -242,11 +242,7 @@ AV3-AOO/
 └── README.md
 ```
 
-```
-
-**Observação:** alguns nomes de arquivos aparecem cortados nas capturas de tela. Por isso, mantive reticências nesses casos, em vez de inventar o restante do nome. Também não incluí `explicacao.md` e `exportacao.md` em todas as pastas porque não consegui confirmar visualmente todos esses arquivos na estrutura atual.
-
-
+--------------------------------------------------------------------------
 
 ### Organização dos documentos
 
