@@ -1,34 +1,57 @@
-# Matriz de Atores e Funcionalidades
-## 1. Objetivo:
-Esta matriz apresenta a relação entre os atores do sistema e as funcionalidades previstas nos requisitos funcionais, identificando quais funcionalidades são atribuídas a cada perfil de usuário.
+### Matriz de Atores e Funcionalidades (RF-001 a RF-036)
 
-## 2. Legenda: 
-° X : o ator executa ou participa diretamente da funcionalidade.
+**Objetivo do Artefato:**
+Esta matriz tem como objetivo mapear e cruzar os Requisitos Funcionais (RF) do sistema com os atores (perfis de usuário) que possuem permissão para acessá-los. Ela serve como uma ferramenta de validação do escopo, garantindo que as responsabilidades de cada perfil estejam alinhadas com as regras de negócio (RN) e os Casos de Uso (UC) definidos no projeto.
 
-° — : a funcionalidade não está atribuída a esse ator nos requisitos identificados.
+**Como Ler a Matriz:**
+* **X:** Indica que a funcionalidade é diretamente acessível (via interface) ao perfil autorizado.
+* **— (Traço):** Indica ausência de acesso direto ou visualização por aquele perfil.
+* **Sist.:** Indica uma operação interna executada automaticamente pelo sistema no contexto daquela funcionalidade (ex: validações de background, criação de vínculos automáticos, auditoria e controle de acesso), não sendo uma ação manual do usuário.
+* O acesso a qualquer funcionalidade está intrinsecamente condicionado às permissões atribuídas ao perfil e às regras de segurança (RN-019 a RN-021).
 
-° Sist. : comportamento executado pelo sistema quando aplicável.
+**Mapeamento de Funcionalidades por Ator:**
 
-## 3. Observações sobre os requisitos funcionais: 
-° **RF-009:** a matriz e as especificações dos casos de uso devem refletir a decisão da equipe de permitir que a recepcionista agende, confirme, cancele e reagende consultas.
+| Requisitos | Funcionalidades | Administrador | Recepcionista | Psicólogo |
+| :--- | :--- | :---: | :---: | :---: |
+| **RF-001** | Autenticar usuário | X | X | X |
+| **RF-002** | Gerenciar usuários | X | — | — |
+| **RF-003** | Ativar e bloquear usuários | X | — | — |
+| **RF-004** | Gerenciar perfis e permissões | X | — | — |
+| **RF-005** | Gerenciar unidades | X | — | — |
+| **RF-006** | Gerenciar profissionais | X | — | — |
+| **RF-007** | Vincular psicólogo à unidade | X | — | — |
+| **RF-008** | Consultar profissionais por unidade | X | — | — |
+| **RF-009** | Visualizar painel geral | X | — | — |
+| **RF-010** | Cadastrar paciente | — | X | — |
+| **RF-011** | Pesquisar paciente | — | X | — |
+| **RF-012** | Atualizar dados administrativos do paciente | — | X | — |
+| **RF-013** | Gerenciar disponibilidade | — | — | X |
+| **RF-014** | Consultar agenda do psicólogo | — | — | X |
+| **RF-015** | Consultar disponibilidade para agendamento | — | X | — |
+| **RF-016** | Realizar agendamento | — | X | — |
+| **RF-017** | Confirmar agendamento | — | X | — |
+| **RF-018** | Cancelar agendamento | — | X | — |
+| **RF-019** | Reagendar consulta | — | X | — |
+| **RF-020** | Validar disponibilidade | — | Sist. | — |
+| **RF-021** | Impedir conflito de agenda | — | Sist. | — |
+| **RF-022** | Criar vínculo no primeiro agendamento | — | Sist. | — |
+| **RF-023** | Consultar pacientes vinculados | — | — | X |
+| **RF-024** | Registrar atendimento | — | — | X |
+| **RF-025** | Consultar histórico de atendimentos | — | — | X |
+| **RF-026** | Corrigir registro de atendimento | — | — | X |
+| **RF-027** | Controlar acesso por permissões | Sist. | Sist. | Sist. |
+| **RF-028** | Registrar auditoria | Sist. | Sist. | Sist. |
+| **RF-029** | Consultar auditoria | X | — | — |
+| **RF-030** | Registrar não comparecimento | — | X | — |
+| **RF-031** | Atualizar situação após registro de atendimento | — | — | Sist. |
+| **RF-032** | Gerenciar áreas de atuação | X | — | — |
+| **RF-033** | Associar áreas de atuação ao psicólogo | X | — | — |
+| **RF-034** | Gerenciar dados administrativos dos pacientes | X | — | — |
+| **RF-035** | Gerenciar situação cadastral do paciente | X | — | — |
+| **RF-036** | Sugerir horários alternativos (inovação) | — | X | — |
 
-° **RF-016 — Realizar agendamento:** a recepcionista pode realizar o agendamento de consultas, respeitando as validações previstas nos requisitos e nas regras de negócio.
-
-° **RF-017 — Confirmar agendamento:** a recepcionista pode confirmar consultas previamente agendadas, conforme as permissões e condições definidas pelo sistema.
-
-° **RF-018 — Cancelar agendamento:** a recepcionista pode cancelar consultas, respeitando as regras aplicáveis ao estado do agendamento.
-
-° **RF-019 — Reagendar consulta:** a recepcionista pode alterar a data ou o horário de uma consulta, desde que o novo horário atenda às validações de disponibilidade e conflito de agenda.
-
-° **RF-020 a RF-022:** requisitos relacionados às validações e regras do processo de agendamento. A relação de cada requisito com os atores deve seguir sua descrição oficial.
-
-° **RF-027 — Controlar acesso por permissões:** o sistema deve respeitar as permissões de cada perfil de usuário, restringindo o acesso às funcionalidades e informações autorizadas.
-
-° **RF-028 — Registrar auditoria:** o sistema registra as ações relevantes realizadas pelos usuários, conforme as regras definidas.
-
-° **RF-029 — Consultar auditoria:** funcionalidade atribuída ao administrador.
-
-° **Acesso aos registros profissionais:** a recepcionista pode acessar os dados administrativos necessários às suas funções, mas não pode consultar o conteúdo profissional detalhado dos registros de atendimento psicológico.
-
-° **Paciente:** nesta versão do sistema, o paciente é uma pessoa cadastrada, sem acesso direto à plataforma.
-
+**Análise e Destaques da Matriz:**
+* **Segurança e Rastreabilidade:** As funcionalidades de controle de acesso (RF-027) e auditoria (RF-028) são executadas pelo sistema (Sist.) para todos os perfis, garantindo que as operações sejam registradas de forma invisível ao usuário, conforme a **RN-021** e a **QA-01**.
+* **Segregação de Funções:** Observa-se que o Administrador não possui acesso às rotinas operacionais de agendamento (RF-016 a RF-019), que são exclusivas da Recepcionista, e não possui acesso aos prontuários (RF-024), que são exclusivos do Psicólogo. Isso garante a privacidade do conteúdo clínico (**RN-007**).
+* **Automação de Regras de Negócio:** Requisitos como validar disponibilidade (RF-020), impedir conflito (RF-021) e criar o vínculo automático (RF-022) foram delegados à coluna "Sist.", provando que são regras de negócio validadas pelo próprio software e não ações manuais da recepcionista.
+* **Inovação:** O requisito RF-036 (Sugerir horários alternativos), que é o diferencial inovador do projeto, está mapeado como uma ação direta da Recepcionista, facilitando o seu dia a dia.
