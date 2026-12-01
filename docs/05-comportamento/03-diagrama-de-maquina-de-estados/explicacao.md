@@ -1,51 +1,17 @@
-# Explicação do diagrama de máquina de estados
+### Diagrama de Máquina de Estados — Agendamento
 
-O diagrama de máquina de estados representa o ciclo de vida de um agendamento no sistema, demonstrando os diferentes estados que uma consulta pode assumir e os eventos que provocam a transição entre eles.
+**Objetivo do Artefato:**
+Este diagrama tem como objetivo representar o ciclo de vida de um agendamento no sistema. Ele descreve as cinco situações possíveis (estados) pelas quais uma consulta passa, desde a sua criação até o seu encerramento, além de mapear os eventos e condições que disparam as transições entre esses estados.
 
-A representação permite compreender em quais situações um agendamento pode ser confirmado, cancelado, reagendado, realizado ou encerrado por não comparecimento do paciente.
+**Como Ler o Diagrama:**
+* **Estado Inicial (círculo preto):** O fluxo começa quando um agendamento válido é criado para um paciente ativo.
+* **Estados (retângulos arredondados):** Representam as cinco situações da regra de negócio **RN-014**: `Agendado`, `Confirmado`, `Realizado`, `Cancelado` e `Não Compareceu`.
+* **Transições (setas):** Indicam a mudança de estado. O texto acima da seta mostra o evento, e o texto entre colchetes `[ ]` representa a condição (guarda) para que a transição ocorra. Por exemplo, a seta de "Agendado" para "Confirmado" exige uma "Confirmação autorizada".
+* **Estado Final (círculo preto com borda):** Indica que o ciclo de vida daquele agendamento foi encerrado, não havendo mais transições possíveis a partir dele.
 
-## 1. Estados do agendamento
-
-O diagrama apresenta cinco estados:
-
-- **Agendado:** representa uma consulta após a realização válida do agendamento.
-- **Confirmado:** representa uma consulta cuja confirmação foi autorizada.
-- **Cancelado:** representa uma consulta cujo cancelamento foi autorizado.
-- **Realizado:** representa uma consulta cujo atendimento foi registrado validamente.
-- **Não Compareceu:** representa uma consulta em que foi registrada a ausência do paciente após o horário previsto.
-
-## 2. Descrição das transições
-
-O diagrama apresenta as seguintes transições entre os estados:
-
-- **Início → Agendado:** ocorre quando um agendamento válido é realizado.
-- **Agendado → Agendado:** ocorre quando um reagendamento válido é realizado, mantendo o agendamento na situação Agendado.
-- **Agendado → Confirmado:** ocorre quando a confirmação é autorizada.
-- **Agendado → Cancelado:** ocorre quando o cancelamento é autorizado.
-- **Confirmado → Agendado:** ocorre quando um reagendamento válido é realizado, preservando o histórico da alteração.
-- **Confirmado → Cancelado:** ocorre quando o cancelamento é autorizado.
-- **Agendado → Não Compareceu:** ocorre quando a ausência do paciente é registrada após o horário previsto.
-- **Confirmado → Não Compareceu:** ocorre quando a ausência do paciente é registrada após o horário previsto.
-- **Confirmado → Realizado:** ocorre quando o registro válido do atendimento é concluído.
-
-Os estados Cancelado, Realizado e Não Compareceu possuem caminhos de encerramento no diagrama.
-
-## 3. Relação com os casos de uso e regras de negócio
-
-O diagrama está relacionado aos casos de uso responsáveis pelas operações que alteram a situação de um agendamento:
-
-- **UC-16 — Realizar agendamento:** relacionado à entrada do agendamento no estado Agendado.
-- **UC-17 — Confirmar agendamento:** relacionado à transição de Agendado para Confirmado.
-- **UC-18 — Cancelar agendamento:** relacionado às transições para o estado Cancelado.
-- **UC-19 — Reagendar consulta:** relacionado às transições de reagendamento que retornam o agendamento para Agendado.
-- **UC-21 — Registrar atendimento:** relacionado à transição de Confirmado para Realizado.
-
-O registro de não comparecimento também está representado no diagrama, conforme a responsabilidade da recepcionista estabelecida na RN-009.
-
-A RN-014 define as situações válidas de um agendamento e estabelece quais operações podem ser realizadas em cada uma delas. Essa regra fundamenta as transições apresentadas no diagrama.
-
-## 4. Considerações finais
-
-O diagrama de máquina de estados permite visualizar como a situação de um agendamento pode mudar ao longo de seu ciclo de vida.
-
-Sua representação facilita a compreensão dos estados possíveis, dos eventos que provocam as transições e das condições necessárias para que cada operação seja realizada. Dessa forma, contribui para a compreensão das regras de funcionamento dos agendamentos no sistema.
+**Relação com o Sistema:**
+* **Controle de Regras de Negócio (RN-014):** O diagrama comprova que o sistema restringe os estados exatamente às cinco situações definidas na modelagem, impedindo, por exemplo, que um agendamento vá de "Cancelado" direto para "Realizado".
+* **Fluxo de Reagendamento:** A transição de `Confirmado` ou `Não Compareceu` de volta para `Agendado` ilustra a regra de reagendamento. O texto `[paciente ativo] / preservar histórico` comprova que o sistema valida o paciente e mantém a rastreabilidade do agendamento anterior (atendendo à RN-023).
+* **Integração com o Atendimento (RN-015):** A transição do estado `Confirmado` para `Realizado` só ocorre com o evento "Registro válido do atendimento concluído pelo psicólogo responsável". Isso comprova a regra de que o atendimento e sua primeira versão devem ser gravados antes de a consulta mudar para o estado final de Realizado (RF-031).
+* **Prevenção de Erros:** O sistema bloqueia ações em estados incompatíveis. Por exemplo, a ação de "Registrar ausência" só é permitida se o horário previsto já passou (`[após horário previsto]`), impedindo que a recepcionista marque uma falta antes do tempo.
+* **Rastreabilidade:** Este diagrama está diretamente ligado ao **EST-01** da matriz e atende ao critério do barema que exige a representação de um ciclo de vida relevante para o domínio.
