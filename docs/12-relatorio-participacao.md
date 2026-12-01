@@ -22,11 +22,11 @@ Todos os integrantes realizaram as atividades inicialmente atribuídas. Durante 
 
 | Integrante | Atividades realizadas e contribuições adicionais |
 |---|---|
-| **Andrei** | Realizou as atividades relacionadas à análise de requisitos e negócio. Também está participando da continuidade e finalização do dossiê iniciado por Paulo, contando com o auxílio de Pedro. |
-| **Giovana** | Realizou as atividades de casos de uso e modelagem comportamental. Além dessas responsabilidades, passou a contribuir com a organização do repositório no GitHub, estruturando os arquivos, inserir e organizar os documentos e atualizar o README. |
-| **Paulo** | Realizou as atividades relacionadas à qualidade, rastreabilidade e integração, incluindo: matriz de rastreabilidade, plano de qualidade ISO/IEC 25010, aplicação das características selecionadas, ISO/IEC 25019, ciclo de vida com ISO/IEC/IEEE 12207, autoavaliação com a família ISO/IEC 330xx, referências normativas, controle de versões, estrutura do repositório; README, padrão de nomes dos arquivos, organização do dossiê e roteiro do pitch. Além disso, iniciou a elaboração do dossiê, que depois passou a contar com a continuidade do trabalho de Andrei e Pedro. |
+| **Andrei** | Realizou as atividades relacionadas à análise de requisitos e negócio. Também está participando da continuidade e finalização do dossiê iniciado por Paulo, contando com o auxílio de Pedro e editou o pitch. |
+| **Giovana** | Realizou as atividades de casos de uso e modelagem comportamental. Além dessas responsabilidades, passou a contribuir com a organização do repositório no GitHub, estruturando os arquivos, inserir e organizar os documentos e atualizar o README e gravou o pitch. |
+| **Paulo** | Realizou as atividades relacionadas à qualidade, rastreabilidade e integração, incluindo: matriz de rastreabilidade, plano de qualidade ISO/IEC 25010, aplicação das características selecionadas, ISO/IEC 25019, ciclo de vida com ISO/IEC/IEEE 12207, autoavaliação com a família ISO/IEC 330xx, referências normativas, controle de versões, estrutura do repositório; README, padrão de nomes dos arquivos, organização do dossiê e roteiro do pitch. Além disso, iniciou a elaboração do dossiê, que depois passou a contar com a continuidade do trabalho de Andrei e Pedro e e gravou o pitch. |
 | **Pedro** | Concluiu as atividades inicialmente atribuídas à arquitetura de software e à modelagem de dados. Depois passou a auxiliar Andrei na continuidade e finalização do dossiê iniciado por Paulo. |
-| **Saulo** | Realizou as atividades relacionadas à modelagem orientada a objetos, incluindo a identificação das classes, definição de suas responsabilidades e elaboração dos diagramas correspondentes. |
+| **Saulo** | Realizou as atividades relacionadas à modelagem orientada a objetos, incluindo a identificação das classes, definição de suas responsabilidades e elaboração dos diagramas correspondentes e gravou o pitch. |
 
 ## 4. Colaboração e integração
 
